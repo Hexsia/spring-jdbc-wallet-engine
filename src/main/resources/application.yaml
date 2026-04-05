@@ -1,3 +1,23 @@
 spring:
   application:
     name: spring-jdbc-wallet-engine
+
+  # PostgreSQL Connection
+  datasource:
+    url: jdbc:postgresql://localhost:5432/ledger_db
+    username: db_user
+    password: db_password
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      maximum-pool-size: 20
+
+  # Redis Connection
+  data:
+    redis:
+      host: localhost
+      port: 6379
+
+  # Liquibase Setup
+  liquibase:
+    change-log: classpath:/db/changelog/db.changelog-master.yaml
+    enabled: true
