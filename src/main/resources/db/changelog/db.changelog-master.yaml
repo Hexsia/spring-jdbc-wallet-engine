@@ -2,3 +2,74 @@ databaseChangeLog:
   - preConditions:
       - runningAs:
           username: db_user
+  - changeSet:
+      id: 001-create-users
+      author: hexsia
+      changes:
+        - createTable:
+            tableName: users
+            columns:
+              - column: { name: id, type: UUID, constraints: { primaryKey: true, nullable: false } }
+              - column: { name: name, type: VARCHAR(255), constraints: { nullable: false } }
+              - column: { name: email, type: VARCHAR(255), constraints: { nullable: false, unique: true } }
+              - column: { name: created_at, type: TIMESTAMP, constraints: { nullable: false } }
+
+  - changeSet:
+      id: 002-create-wallets
+      author: hexsia
+      changes:
+        - createTable:
+            tableName: wallets
+            columns:
+              - column: { name: id, type: UUID, constraints: { primaryKey: true, nullable: false } }
+              - column: { name: user_id, type: UUID, constraints: { nullable: false } }
+              - column: { name: balance, type: DECIMAL(19, 4), constraints: { nullable: false } }
+              - column: { name: currency, type: VARCHAR(3), constraints: { nullable: false } }
+              - column: { name: version, type: INT, constraints: { nullable: false } }
+              - column: { name: created_at, type: TIMESTAMP, constraints: { nullable: false } }
+        - addForeignKeyConstraint:
+            baseTableName: wallets
+            baseColumnNames: user_id
+            referencedTableName: users
+            referencedColumnNames: id
+            constraintName: fk_wallet_user
+
+  - changeSet:
+      id: 003-create-ledger-transactions
+      author: hexsia
+      changes:
+        - createTable:
+            tableName: ledger_transactions
+            columns:
+              - column: { name: id, type: UUID, constraints: { primaryKey: true, nullable: false } }
+              - column: { name: type, type: VARCHAR(50), constraints: { nullable: false } }
+              - column: { name: status, type: VARCHAR(50), constraints: { nullable: false } }
+              - column: { name: idempotency_key, type: VARCHAR(255), constraints: { nullable: false, unique: true } }
+              - column: { name: notes, type: VARCHAR(255) }
+              - column: { name: created_at, type: TIMESTAMP, constraints: { nullable: false } }
+
+  - changeSet:
+      id: 004-create-ledger-entries
+      author: hexsia
+      changes:
+        - createTable:
+            tableName: ledger_entries
+            columns:
+              - column: { name: id, type: UUID, constraints: { primaryKey: true, nullable: false } }
+              - column: { name: transaction_id, type: UUID, constraints: { nullable: false } }
+              - column: { name: wallet_id, type: UUID, constraints: { nullable: false } }
+              - column: { name: amount, type: DECIMAL(19, 4), constraints: { nullable: false } }
+              - column: { name: type, type: VARCHAR(10), constraints: { nullable: false } } # DEBIT or CREDIT
+              - column: { name: created_at, type: TIMESTAMP, constraints: { nullable: false } }
+        - addForeignKeyConstraint:
+            baseTableName: ledger_entries
+            baseColumnNames: transaction_id
+            referencedTableName: ledger_transactions
+            referencedColumnNames: id
+            constraintName: fk_entry_transaction
+        - addForeignKeyConstraint:
+            baseTableName: ledger_entries
+            baseColumnNames: wallet_id
+            referencedTableName: wallets
+            referencedColumnNames: id
+            constraintName: fk_entry_wallet
