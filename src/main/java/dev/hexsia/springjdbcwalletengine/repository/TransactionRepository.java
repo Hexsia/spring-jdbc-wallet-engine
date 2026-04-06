@@ -12,7 +12,7 @@ public class TransactionRepository {
 
     public void saveTransaction(LedgerTransaction tx) {
         String sql = """
-                INSERT INTO ledger_transactions (id, type, status, idempotency_key, notes, created_At)
+                INSERT INTO ledger_transactions (id, type, status, idempotency_key, notes, created_at)
                 VALUES (?, ?, ?, ?, ?, ?)
                 """;
         jdbcTemplate.update(sql, tx.id(), tx.type(), tx.status(), tx.idempotencyKey(), tx.notes(), tx.createdAt());
