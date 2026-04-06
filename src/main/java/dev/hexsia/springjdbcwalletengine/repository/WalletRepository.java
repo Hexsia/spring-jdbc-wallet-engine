@@ -20,9 +20,25 @@ public class WalletRepository {
         this.jdbcTemplate = jdbcTemplate;
     }
 
+    // Write new Wallet
+    public void saveWallet( Wallet wallet ){
+        String sql = """
+                INSERT INTO wallets (id, user_id, balance, currency, version, created_at)
+                VALUES (?, ?, ?, ?, ?, ?)
+                """;
+        jdbcTemplate.update(sql, wallet.id(), wallet.userId(), wallet.balance(), wallet.currency(), wallet.version(), wallet.createdAt());
+    }
+
+
     // Read DB with lock
     public Optional<Wallet> findByIdWithLock(UUID id) {
         String sql = "SELECT * FROM wallets WHERE id = ? FOR UPDATE";
+        return jdbcTemplate.query(sql, rowMapper, id).stream().findFirst();
+    }
+
+    // Read DB no lock
+    public Optional<Wallet> findById(UUID id) {
+        String sql = "SELECT * FROM wallets WHERE id = ?";
         return jdbcTemplate.query(sql, rowMapper, id).stream().findFirst();
     }
 
